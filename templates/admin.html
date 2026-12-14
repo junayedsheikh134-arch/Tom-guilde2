@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TOM ON FIREGLORY — Admin Panel</title>
+<title>YASIN GLORY — Admin Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -381,7 +381,7 @@ button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,
 <div id="login-screen">
     <div class="login-screen-inner"><div class="login-card">
         <div class="lg-head">
-            <div class="lg-ic"><img src="/assets/TOM ON FIRE_logo.jpg" alt=""></div>
+            <div class="lg-ic"><img src="/assets/YASIN _logo.jpg" alt=""></div>
             <div><div class="lg-title">ADMIN PANEL</div><div class="lg-sub">Master Access</div></div>
         </div>
         <form onsubmit="submitPw(event)">
@@ -400,13 +400,13 @@ button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,
 <div class="shell">
     <div class="topbar">
         <div class="tb-left">
-            <div class="tb-ic"><img src="/assets/TOM ON FIRE_logo.jpg" alt=""></div>
-            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">TOM ON FIREGLORY • Master Control</div></div>
+            <div class="tb-ic"><img src="/assets/YASIN _logo.jpg" alt=""></div>
+            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">YASIN GLORY • Master Control</div></div>
         </div>
         <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
     </div>
 
-    <div class="admin-intro"><div><div class="intro-kicker">TOM ON FIREGLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
+    <div class="admin-intro"><div><div class="intro-kicker">YASIN GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
 
     <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a></nav>
 
@@ -470,6 +470,17 @@ button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,
                 <div class="field"><label>Amount</label><input id="ac-amt" type="number" value="10"></div>
                 <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="addCredits()"><i class="fa-solid fa-coins"></i> Add Credits</button>
                 <div id="ac-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="card" id="maintenance">
+            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-screwdriver-wrench"></i></div><div class="card-title">Website Update Mode</div></div>
+            <div class="card-body">
+                <div class="info"><i class="fa-solid fa-circle-info"></i><div>Turn this <b>ON</b> to pause the website for everyone (logged-in users and new logins) and show them the message below. Admin access keeps working.</div></div>
+                <div class="field"><label>Message shown to users</label><textarea id="mt-msg" rows="3" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(112,179,255,.25);background:rgba(9,11,17,.76);color:#fff;font:inherit;resize:vertical"></textarea></div>
+                <div id="mt-state" class="msg" style="margin-bottom:10px"></div>
+                <button class="btn btn-gold" id="mt-btn" style="width:100%;justify-content:center" onclick="toggleMaintenance()"><i class="fa-solid fa-power-off"></i> <span id="mt-btn-t">Turn Update Mode ON</span></button>
+                <button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="saveMaintMsg()"><i class="fa-solid fa-floppy-disk"></i> Save message only</button>
             </div>
         </div>
 
@@ -604,7 +615,7 @@ function showAdminContent(){
 }
 
 async function refreshAll(){
-    loadStats(); loadSquads(); loadLogs(); loadEngineSettings(); loadCoupons(); loadUsers(); loadNotices(); loadHistory();
+    loadStats(); loadSquads(); loadLogs(); loadEngineSettings(); loadMaintenance(); loadCoupons(); loadUsers(); loadNotices(); loadHistory();
 }
 
 async function checkSession(){
@@ -710,6 +721,33 @@ async function admTeamDel(gid){
         setTimeout(refreshAll, 500);
     }catch(e){ toast("Delete failed", "error"); }
 }
+
+
+let _maintOn = false;
+async function loadMaintenance(){
+    try{
+        const r = await fetch("/api/admin/maintenance"); const d = await r.json();
+        if(!d.ok) return;
+        _maintOn = !!d.on;
+        const ta = document.getElementById("mt-msg");
+        if(ta && document.activeElement !== ta) ta.value = d.message || "";
+        const st = document.getElementById("mt-state");
+        st.className = "msg " + (_maintOn ? "err" : "ok");
+        st.innerText = _maintOn ? "Website is OFF for users (update mode is ON)" : "Website is LIVE for users";
+        document.getElementById("mt-btn-t").innerText = _maintOn ? "Turn Update Mode OFF (go live)" : "Turn Update Mode ON";
+    }catch(e){}
+}
+async function _saveMaint(payload, okMsg){
+    try{
+        const r = await fetch("/api/admin/maintenance", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+        const d = await r.json();
+        if(d.ok){ toast(okMsg, "success"); loadMaintenance(); } else toast(d.error || "Failed", "error");
+    }catch(e){ toast("Network error", "error"); }
+}
+function toggleMaintenance(){
+    _saveMaint({on: !_maintOn, message: document.getElementById("mt-msg").value}, !_maintOn ? "Update mode ON — users see the message" : "Website is live again");
+}
+function saveMaintMsg(){ _saveMaint({message: document.getElementById("mt-msg").value}, "Message saved"); }
 
 async function loadEngineSettings(){
     try{
@@ -1028,7 +1066,7 @@ document.getElementById("pw-toggle").addEventListener("click",()=>{
 
 
 
-<style id="TOM ON FIRE-full-page-scroll">
+<style id="YASIN -full-page-scroll">
 html,body{height:auto!important;min-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important}
 body{min-height:100vh!important}
 .shell{height:auto!important;min-height:100vh!important;overflow:visible!important}
@@ -1045,14 +1083,14 @@ body{min-height:100vh!important}
 
 
 
-<style id="TOM ON FIRE-full-interface-neon">
+<style id="YASIN -full-interface-neon">
 :root{
  --bg:#080a10!important;--card:#0d131f!important;--panel:#0d131f!important;--panel2:#0b0e17!important;
  --line:rgba(31,94,255,.28)!important;--line2:rgba(31,94,255,.36)!important;
  --text:#ffffff!important;--dim:#1f5eff!important;--muted:#a7b3c7!important;
  --gold:#1f5eff!important;--gold2:#1f5eff!important;--green:#1f5eff!important;--green2:#1f5eff!important;
  --cyan:#1f5eff!important;--pink:#1f5eff!important;--violet:#1f5eff!important;
- --TOM ON FIRE-cyan:#1f5eff!important;--TOM ON FIRE-blue:#1f5eff!important;--TOM ON FIRE-line:rgba(31,94,255,.30)!important
+ --YASIN -cyan:#1f5eff!important;--YASIN -blue:#1f5eff!important;--YASIN -line:rgba(31,94,255,.30)!important
 }
 html{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-behavior:smooth!important}
 body{height:auto!important;min-height:100vh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
@@ -1091,14 +1129,14 @@ a{color:#1f5eff}
 </style>
 
 
-<style id="TOM ON FIRE-video-neon-theme">
+<style id="YASIN -video-neon-theme">
 :root{
  --bg:#090c13!important;--card:#0f1524!important;--panel:#0f1524!important;--panel2:#0c111c!important;
  --line:rgba(112,179,255,.16)!important;--line2:rgba(31,94,255,.34)!important;
  --text:#ffffff!important;--dim:#6699ff!important;--muted:#8696b1!important;
  --gold:#70b3ff!important;--gold2:#1f5eff!important;--green:#70b3ff!important;--green2:#70b3ff!important;
  --cyan:#70b3ff!important;--pink:#1f5eff!important;--violet:#1f5eff!important;
- --TOM ON FIRE-cyan:#70b3ff!important;--TOM ON FIRE-blue:#1f5eff!important;--TOM ON FIRE-line:rgba(112,179,255,.22)!important
+ --YASIN -cyan:#70b3ff!important;--YASIN -blue:#1f5eff!important;--YASIN -line:rgba(112,179,255,.22)!important
 }
 html{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-behavior:smooth!important}
 body{height:auto!important;min-height:100vh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important;color:#ffffff!important;background:radial-gradient(ellipse at 12% 0%,rgba(112,179,255,.15),transparent 38%),radial-gradient(ellipse at 88% 14%,rgba(31,94,255,.16),transparent 38%),radial-gradient(ellipse at 50% 100%,rgba(31,94,255,.07),transparent 42%),linear-gradient(155deg,#090c13,#0c111c 54%,#090c13)!important}
@@ -1119,14 +1157,14 @@ a{color:#70b3ff}
 
 <!-- Customer Service shortcut -->
 <style>
-.TOM ON FIREglory-customer-service{position:fixed;right:20px;bottom:90px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:11px 15px;border:1px solid #70b3ff;border-radius:999px;background:#101728;color:#ffffff;text-decoration:none;font:700 13px/1.2 Inter,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 16px rgba(112,179,255,.25)}
-.TOM ON FIREglory-customer-service:hover{transform:translateY(-2px)}
-.TOM ON FIREglory-customer-service .cs-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#70b3ff;color:#ffffff;flex:none}
-.TOM ON FIREglory-customer-service .cs-copy{display:flex;flex-direction:column;gap:3px}
-.TOM ON FIREglory-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.75}
-@media(max-width:520px){.TOM ON FIREglory-customer-service{right:12px;bottom:90px;padding:8px 11px;gap:8px}.TOM ON FIREglory-customer-service .cs-icon{width:32px;height:32px}}
+.YASIN glory-customer-service{position:fixed;right:20px;bottom:90px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:11px 15px;border:1px solid #70b3ff;border-radius:999px;background:#101728;color:#ffffff;text-decoration:none;font:700 13px/1.2 Inter,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 16px rgba(112,179,255,.25)}
+.YASIN glory-customer-service:hover{transform:translateY(-2px)}
+.YASIN glory-customer-service .cs-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#70b3ff;color:#ffffff;flex:none}
+.YASIN glory-customer-service .cs-copy{display:flex;flex-direction:column;gap:3px}
+.YASIN glory-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.75}
+@media(max-width:520px){.YASIN glory-customer-service{right:12px;bottom:90px;padding:8px 11px;gap:8px}.YASIN glory-customer-service .cs-icon{width:32px;height:32px}}
 </style>
-<a class="TOM ON FIREglory-customer-service" href="https://t.me/txt406 TxPChowdhury657" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
+<a class="YASIN glory-customer-service" href="https://t.me/txt406 TxPChowdhury657" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
   <span class="cs-icon"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><path d="M21.6 3.2 18.4 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.6.6-1.2.6l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L5.6 13.6.7 12.1c-1.1-.3-1.1-1.1.2-1.6L20 3c.9-.3 1.8.2 1.6.2z"/></svg></span>
   <span class="cs-copy"><span>Customer Service</span><small>Chat with us on Telegram</small></span>
 </a>
