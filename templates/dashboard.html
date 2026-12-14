@@ -190,7 +190,7 @@ body{padding-bottom:90px}
 .copy-small{width:24px;height:24px;border-radius:6px;background:#0a0d15;border:1px solid var(--line2);color:#8897b3;font-size:10px;cursor:pointer;margin-left:auto}
 .copy-small:hover{color:var(--gold)}
 
-/* Refined GUILD palette */
+/* Refined TOM ON FIREpalette */
 .buy-banner,.notice{background:linear-gradient(135deg,rgba(20,35,69,.88),rgba(16,25,44,.9));border-color:rgba(112,179,255,.22);color:#6699ff}
 .bb-ic,.card-ic{background:rgba(112,179,255,.12)}
 .field input,.field select,.cost-line,.nav,.modal,.tx-row,.squad-bot,.avatar-menu{background-color:#0e1421;border-color:var(--line2);color:var(--text)}
@@ -806,8 +806,8 @@ button:not(:disabled):active,.btn:not(:disabled):active{transform:scale(.97)}
 <!-- Topbar -->
 <div class="topbar">
     <div class="tb-left">
-        <div class="tb-logo"><img src="/assets/GUILD _logo.jpg" alt=""></div>
-        <div class="tb-brand">GUILD <span> GLORY</span></div>
+        <div class="tb-logo"><img src="/assets/TOM ON FIRE_logo.jpg" alt=""></div>
+        <div class="tb-brand">TOM ON FIRE<span> GLORY</span></div>
         <div class="tb-pill pro-badge" aria-label="PRO badge"><i class="fa-solid fa-crown pro-mark" aria-hidden="true"></i><span>PRO</span></div>
     </div>
     <div class="tb-right">
@@ -1059,7 +1059,7 @@ async function loadMe(){
     try{
         const r = await fetch("/api/auth/me");
         const d = await r.json();
-        if(!d.ok){ if(d.maintenance){ showMaintOverlay(true, d.error); return; } location.href = "/"; return; }
+        if(!d.ok){ location.href = "/"; return; }
         me = d;
         const initial = (d.username || "U")[0].toUpperCase();
         document.getElementById("tb-avatar").innerText = initial;
@@ -1437,7 +1437,7 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
     const clanName = cInfo.clan_name || first.clan_name || ("Guild " + cid);
     const region = String(cInfo.region || first.region || "BD").toUpperCase();
     const lv = Number(cInfo.level || 1);
-    const slogan = cInfo.slogan || "GUILD Automated Glory Squad";
+    const slogan = cInfo.slogan || "TOM ON FIREAutomated Glory Squad";
     const membersNum = Number(cInfo.member_count || 0);
     const capacity = Number(cInfo.capacity || 55);
     const captainUid = cInfo.captain_uid ? String(cInfo.captain_uid) : "—";
@@ -1493,7 +1493,7 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
             <div class="ch-pill"><i class="fa-solid fa-star"></i>${activeMatchesSum > 0 ? `${activeMatchesSum} LIVE MATCHES` : `${clanTeams.length} SQUAD${clanTeams.length > 1 ? "S" : ""}`}</div>
             <div class="ch-top">
                 <div class="ch-left">
-                    <div class="ch-avatar"><img src="/assets/GUILD _logo.jpg" alt=""><span class="lv">LV.${lv}</span></div>
+                    <div class="ch-avatar"><img src="/assets/TOM ON FIRE_logo.jpg" alt=""><span class="lv">LV.${lv}</span></div>
                     <div style="min-width:0">
                         <div class="ch-title">${esc(clanName)}</div>
                         ${slogan ? `<div class="ch-slogan">"${esc(slogan)}"</div>` : ""}
@@ -2034,42 +2034,23 @@ function downloadSquadInfo(){
     const blob=new Blob([String.fromCharCode(65279)+lines.join(String.fromCharCode(13,10))],{type:"text/plain;charset=utf-8"});
     const url=URL.createObjectURL(blob),link=document.createElement("a");
     const safeId=currentSquadExport.clanId.replace(/[^a-z0-9_-]/gi,"_");
-    link.href=url;link.download="GUILD -GLORY-Squad-"+(safeId||"info")+".txt";link.style.display="none";
+    link.href=url;link.download="TOM ON FIRE-GLORY-Squad-"+(safeId||"info")+".txt";link.style.display="none";
     document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
     toast("Squad info file downloaded","success");
 }
 function closeSquadModal(){ document.getElementById("squad-modal").classList.remove("active"); }
 
-// Launch with live 3-step generator animation (survives page refresh)
+// Launch with live 3-step generator animation
 let _launchTimerInt = null;
 let _launchPollInt = null;
 let _launchStartedAt = 0;
-const LAUNCH_KEY = "tof_active_launch";
-
-function _saveLaunchJob(job){ try{ localStorage.setItem(LAUNCH_KEY, JSON.stringify(job)); }catch(_){} }
-function _loadLaunchJob(){
-    try{
-        const j = JSON.parse(localStorage.getItem(LAUNCH_KEY) || "null");
-        if(!j || !j.job_id) return null;
-        if(Date.now() - (j.started || 0) > 30 * 60 * 1000){ _clearLaunchJob(); return null; }
-        return j;
-    }catch(_){ return null; }
-}
-function _clearLaunchJob(){ try{ localStorage.removeItem(LAUNCH_KEY); }catch(_){} }
-
-function _stopLaunchTimers(){
-    if(_launchTimerInt){ clearInterval(_launchTimerInt); _launchTimerInt = null; }
-    if(_launchPollInt){ clearInterval(_launchPollInt); _launchPollInt = null; }
-}
 
 function closeLaunchModal(){
-    _stopLaunchTimers();
-    _clearLaunchJob();
+    if(_launchTimerInt){ clearInterval(_launchTimerInt); _launchTimerInt = null; }
+    if(_launchPollInt){ clearInterval(_launchPollInt); _launchPollInt = null; }
     const pl = document.getElementById("premium-load");
     pl.classList.remove("active");
     pl.setAttribute("aria-hidden", "true");
-    const fb = document.getElementById("lm-foot-btn");
-    fb.disabled = true; fb.onclick = null; fb.innerText = "Launching...";
     const btn = document.getElementById("launch-btn");
     btn.dataset.loading = "false";
     btn.querySelector("i").className = "fa-solid fa-bolt";
@@ -2077,92 +2058,22 @@ function closeLaunchModal(){
 }
 
 function _renderLaunchProgress(meta, fallbackTotal){
-    const result = String((meta && meta.result) || "running");
     const step = Number((meta && meta.step) || 1);
     const total = Number((meta && meta.total) || fallbackTotal || 4);
-    const done = Math.min(total, Number((meta && meta.done) || 0));
+    const done = Number((meta && meta.done) || 0);
     const stageText = String((meta && meta.stage_text) || "Live · receiving account updates");
-    const allMade = done >= total;
-    const ready = result === "success" && allMade;
     const s1 = document.getElementById("lm-s1"), s2 = document.getElementById("lm-s2"), s3 = document.getElementById("lm-s3");
     const l1 = document.getElementById("lm-l1"), l2 = document.getElementById("lm-l2");
-    const accountsDone = allMade && step >= 3;
-    s1.className = "lm-st " + (step > 1 || done > 0 ? "done" : "active");
-    l1.className = "lm-line " + (step > 1 || done > 0 ? "done" : "");
-    s2.className = "lm-st " + (accountsDone ? "done" : "active");
-    l2.className = "lm-line " + (accountsDone ? "done" : "");
-    s3.className = "lm-st " + (ready ? "done" : (accountsDone ? "active" : ""));
-    let title;
-    if(ready) title = `Group ready · ${done} of ${total} active`;
-    else if(accountsDone) title = `Starting bots · ${done} of ${total} created`;
-    else if(result === "queued") title = "Waiting in queue";
-    else title = `Generating accounts · ${done} of ${total}`;
-    document.getElementById("lm-gen-title").innerText = title;
+    s1.className = "lm-st " + (step > 1 ? "done" : "active");
+    l1.className = "lm-line " + (step > 1 ? "done" : "");
+    s2.className = "lm-st " + (step >= 3 ? "done" : (step === 2 ? "active" : ""));
+    l2.className = "lm-line " + (step >= 3 ? "done" : "");
+    s3.className = "lm-st " + (step >= 3 ? "active" : "");
+    document.getElementById("lm-gen-title").innerText = step >= 3 ? `Group ready · ${done} of ${total} active` : `Generating accounts · ${done} of ${total}`;
     document.getElementById("lm-gen-count").innerText = `${done} / ${total}`;
-    const pct = ready ? 100 : (accountsDone ? 92 : Math.max(6, Math.round((done / Math.max(1, total)) * 85)));
+    const pct = step >= 3 ? 96 : Math.max(10, Math.round((done / Math.max(1, total)) * 85));
     document.getElementById("lm-bar-fill").style.width = pct + "%";
     document.getElementById("lm-live-msg").innerText = stageText;
-}
-
-function _startElapsedTimer(){
-    if(_launchTimerInt) clearInterval(_launchTimerInt);
-    _launchTimerInt = setInterval(()=>{
-        const sec = Math.max(0, Math.floor((Date.now() - _launchStartedAt) / 1000));
-        const m = Math.floor(sec / 60), s = String(sec % 60).padStart(2, "0");
-        const el = document.getElementById("lm-elapsed");
-        if(el) el.innerText = `${m}:${s}`;
-    }, 500);
-}
-
-function _openLaunchModal(){
-    const premiumLoad = document.getElementById("premium-load");
-    premiumLoad.classList.add("active");
-    premiumLoad.setAttribute("aria-hidden", "false");
-    const launchButton = document.getElementById("launch-btn");
-    launchButton.dataset.loading = "true";
-    launchButton.disabled = true;
-    launchButton.querySelector("i").className = "fa-solid fa-spinner";
-    document.getElementById("launch-text").innerText = "Starting…";
-}
-
-// Polls the server for the REAL state of this launch job. Only closes when the server says success
-// with every account created; on failure it stays open and shows the error.
-function _startLaunchPolling(job){
-    const count = Number(job.count) || 4;
-    let finished = false;
-    let misses = 0;
-    const pollOnce = async () => {
-        if(finished) return;
-        try{
-            const pr = await fetch("/api/progress?job=" + encodeURIComponent(job.job_id), {cache:"no-store"});
-            const pd = await pr.json();
-            misses = 0;
-            const m = pd.create_meta || {};
-            if(m.result === "unknown"){
-                finished = true; _stopLaunchTimers();
-                toast("Launch session expired. Check My Guilds.", "info");
-                closeLaunchModal(); loadBots();
-                return;
-            }
-            _renderLaunchProgress(m, count);
-            if(m.result === "success" && Number(m.done || 0) >= Number(m.total || count)){
-                finished = true; _stopLaunchTimers(); _clearLaunchJob();
-                document.getElementById("lm-foot-btn").innerText = "Group Ready ✓";
-                loadMe().then(loadBots);
-                setTimeout(closeLaunchModal, 1400);
-            }else if(m.result === "failed"){
-                finished = true; _stopLaunchTimers(); _clearLaunchJob();
-                const fb = document.getElementById("lm-foot-btn");
-                fb.disabled = false; fb.innerText = "Failed — Close & Try Again";
-                fb.onclick = closeLaunchModal;
-                document.getElementById("lm-live-msg").innerText = m.error || "Launch failed. Please try again.";
-                document.getElementById("lm-spin").style.display = "none";
-            }
-        }catch(_){ misses++; }
-    };
-    if(_launchPollInt) clearInterval(_launchPollInt);
-    _launchPollInt = setInterval(pollOnce, 1000);
-    pollOnce();
 }
 
 async function launchGroup(){
@@ -2170,15 +2081,30 @@ async function launchGroup(){
     const count = parseInt(document.getElementById("g-count").value, 10);
     const region = document.getElementById("g-region").value;
     if(!clan){ toast("Enter Clan ID", "error"); return; }
-    if(document.getElementById("launch-btn").dataset.loading === "true") return;
+
+    const launchButton = document.getElementById("launch-btn");
+    launchButton.dataset.loading = "true";
+    launchButton.disabled = true;
+    launchButton.querySelector("i").className = "fa-solid fa-spinner";
+    document.getElementById("launch-text").innerText = "Starting…";
 
     document.getElementById("lm-region").innerText = region;
     document.getElementById("lm-clan").innerText = clan;
-    document.getElementById("lm-spin").style.display = "";
-    _renderLaunchProgress({step: 1, done: 0, total: count, result: "running", stage_text: `Connecting to ${region} guest server...`}, count);
-    _openLaunchModal();
+    document.getElementById("lm-foot-btn").innerText = "Launching...";
+    _renderLaunchProgress({step: 1, done: 0, total: count, stage_text: `Connecting to ${region} guest server...`}, count);
+
+    const premiumLoad = document.getElementById("premium-load");
+    premiumLoad.classList.add("active");
+    premiumLoad.setAttribute("aria-hidden", "false");
+
     _launchStartedAt = Date.now();
-    _startElapsedTimer();
+    if(_launchTimerInt) clearInterval(_launchTimerInt);
+    _launchTimerInt = setInterval(()=>{
+        const sec = Math.max(0, Math.floor((Date.now() - _launchStartedAt) / 1000));
+        const m = Math.floor(sec / 60), s = String(sec % 60).padStart(2, "0");
+        const el = document.getElementById("lm-elapsed");
+        if(el) el.innerText = `${m}:${s}`;
+    }, 500);
 
     try{
         const r = await fetch("/api/user/start_guild", {
@@ -2186,33 +2112,41 @@ async function launchGroup(){
             body: JSON.stringify({guild_id: clan, count, region})
         });
         const d = await r.json();
-        if(!d.ok || !d.job_id){
+        if(!d.ok){
             toast(d.error || "Failed", "error");
             closeLaunchModal();
             return;
         }
-        const job = {job_id: d.job_id, clan, count, region, started: _launchStartedAt};
-        _saveLaunchJob(job);
         toast("Guild launching...", "success");
-        _startLaunchPolling(job);
+        await loadMe();
+
+        let finished = false;
+        const pollOnce = async () => {
+            if(finished) return;
+            try{
+                const pr = await fetch("/api/progress");
+                const pd = await pr.json();
+                _renderLaunchProgress(pd.create_meta || {}, count);
+                if(!pd.creating && (Date.now() - _launchStartedAt) > 1200){
+                    finished = true;
+                    document.getElementById("lm-s1").className = "lm-st done";
+                    document.getElementById("lm-s2").className = "lm-st done";
+                    document.getElementById("lm-s3").className = "lm-st done";
+                    document.getElementById("lm-l2").className = "lm-line done";
+                    document.getElementById("lm-bar-fill").style.width = "100%";
+                    document.getElementById("lm-foot-btn").innerText = "Group Ready ✓";
+                    loadBots();
+                    setTimeout(closeLaunchModal, 1100);
+                }
+            }catch(_){}
+        };
+        if(_launchPollInt) clearInterval(_launchPollInt);
+        _launchPollInt = setInterval(pollOnce, 650);
+        pollOnce();
     }catch(e){
         toast("Network error", "error");
         closeLaunchModal();
     }
-}
-
-// After a page refresh: bring the launch window back if a launch is still unfinished
-function resumeLaunchIfAny(){
-    const job = _loadLaunchJob();
-    if(!job) return;
-    document.getElementById("lm-region").innerText = job.region || "BD";
-    document.getElementById("lm-clan").innerText = job.clan || "—";
-    document.getElementById("lm-spin").style.display = "";
-    _renderLaunchProgress({step: 2, done: 0, total: job.count, result: "running", stage_text: "Reconnecting to live updates..."}, job.count);
-    _openLaunchModal();
-    _launchStartedAt = job.started || Date.now();
-    _startElapsedTimer();
-    _startLaunchPolling(job);
 }
 
 // History
@@ -2338,7 +2272,7 @@ setInterval(()=>{
     const home = document.getElementById("page-home");
     if(home && !home.classList.contains("active")) return;
     loadBots();
-}, 5000 + Math.floor(Math.random() * 1500));
+}, 3000);
 setInterval(()=>{
     if(document.visibilityState === "visible") loadMe();
 }, 25000);
@@ -2346,7 +2280,7 @@ document.addEventListener("visibilitychange", ()=>{
     if(document.visibilityState === "visible") loadBots();
 });
 
-loadMe().then(()=>{ resumeLaunchIfAny(); loadBots(); checkNotices(); });
+loadMe().then(()=>{ loadBots(); checkNotices(); });
 </script>
 
 <style id="rei-android-user-panel-scroll-fix">
@@ -2399,7 +2333,7 @@ body{
 
 
 
-<style id="GUILD -full-page-scroll">
+<style id="TOM ON FIRE-full-page-scroll">
 html,body{height:auto!important;min-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important}
 body{min-height:100vh!important}
 .shell{height:auto!important;min-height:100vh!important;overflow:visible!important}
@@ -2416,14 +2350,14 @@ body{min-height:100vh!important}
 
 
 
-<style id="GUILD -full-interface-neon">
+<style id="TOM ON FIRE-full-interface-neon">
 :root{
  --bg:#080a10!important;--card:#0d131f!important;--panel:#0d131f!important;--panel2:#0b0e17!important;
  --line:rgba(31,94,255,.28)!important;--line2:rgba(31,94,255,.36)!important;
  --text:#ffffff!important;--dim:#1f5eff!important;--muted:#a7b3c7!important;
  --gold:#1f5eff!important;--gold2:#1f5eff!important;--green:#1f5eff!important;--green2:#1f5eff!important;
  --cyan:#1f5eff!important;--pink:#1f5eff!important;--violet:#1f5eff!important;
- --GUILD -cyan:#1f5eff!important;--GUILD -blue:#1f5eff!important;--GUILD -line:rgba(31,94,255,.30)!important
+ --TOM ON FIRE-cyan:#1f5eff!important;--TOM ON FIRE-blue:#1f5eff!important;--TOM ON FIRE-line:rgba(31,94,255,.30)!important
 }
 html{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-behavior:smooth!important}
 body{height:auto!important;min-height:100vh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
@@ -2462,14 +2396,14 @@ a{color:#1f5eff}
 </style>
 
 
-<style id="GUILD -video-neon-theme">
+<style id="TOM ON FIRE-video-neon-theme">
 :root{
  --bg:#090c13!important;--card:#0f1524!important;--panel:#0f1524!important;--panel2:#0c111c!important;
  --line:rgba(112,179,255,.16)!important;--line2:rgba(31,94,255,.34)!important;
  --text:#ffffff!important;--dim:#6699ff!important;--muted:#8696b1!important;
  --gold:#70b3ff!important;--gold2:#1f5eff!important;--green:#70b3ff!important;--green2:#70b3ff!important;
  --cyan:#70b3ff!important;--pink:#1f5eff!important;--violet:#1f5eff!important;
- --GUILD -cyan:#70b3ff!important;--GUILD -blue:#1f5eff!important;--GUILD -line:rgba(112,179,255,.22)!important
+ --TOM ON FIRE-cyan:#70b3ff!important;--TOM ON FIRE-blue:#1f5eff!important;--TOM ON FIRE-line:rgba(112,179,255,.22)!important
 }
 html{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-behavior:smooth!important}
 body{height:auto!important;min-height:100vh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important;color:#ffffff!important;background:radial-gradient(ellipse at 12% 0%,rgba(112,179,255,.15),transparent 38%),radial-gradient(ellipse at 88% 14%,rgba(31,94,255,.16),transparent 38%),radial-gradient(ellipse at 50% 100%,rgba(31,94,255,.07),transparent 42%),linear-gradient(155deg,#090c13,#0c111c 54%,#090c13)!important}
@@ -2490,51 +2424,17 @@ a{color:#70b3ff}
 
 <!-- Customer Service shortcut: opens the official Telegram support contact -->
 <style>
-.GUILD glory-customer-service{position:fixed;right:22px;bottom:90px;z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 17px;border:1px solid #70b3ff;border-radius:999px;background:linear-gradient(135deg,#0b0f18,#111b31);color:#ffffff;text-decoration:none;font:700 13px/1 Inter,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 18px #70b3ff44;transition:transform .2s ease,box-shadow .2s ease}
-.GUILD glory-customer-service:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 24px #70b3ff66}
-.GUILD glory-customer-service .cs-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#70b3ff;color:#0b0f18;font-size:19px}
-.GUILD glory-customer-service .cs-copy{display:flex;flex-direction:column;gap:3px}
-.GUILD glory-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.72}
-@media(max-width:520px){.GUILD glory-customer-service{right:14px;bottom:90px;padding:9px 12px;gap:8px}.GUILD glory-customer-service .cs-icon{width:32px;height:32px}}
+.GUILD GLORY-customer-service{position:fixed;right:22px;bottom:90px;z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 17px;border:1px solid #70b3ff;border-radius:999px;background:linear-gradient(135deg,#0b0f18,#111b31);color:#ffffff;text-decoration:none;font:700 13px/1 Inter,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 18px #70b3ff44;transition:transform .2s ease,box-shadow .2s ease}
+.GUILD GLORY-customer-service:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 24px #70b3ff66}
+.GUILD GLORY-customer-service .cs-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#70b3ff;color:#0b0f18;font-size:19px}
+.GUILD GLORY-customer-service .cs-copy{display:flex;flex-direction:column;gap:3px}
+.GUILD GLORY-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.72}
+@media(max-width:520px){.GUILD GLORY-customer-service{right:14px;bottom:90px;padding:9px 12px;gap:8px}.GUILD GLORY-customer-service .cs-icon{width:32px;height:32px}}
 </style>
-<a class="GUILD glory-customer-service" href="https://t.me/txt406 TxPChowdhury657" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
+<a class="GUILD GLORY-customer-service" href="https://t.me/txt406 TxPChowdhury657" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
   <span class="cs-icon"><i class="fa-brands fa-telegram" aria-hidden="true"></i></span>
   <span class="cs-copy"><span>Customer Service</span><small>Chat with us on Telegram</small></span>
 </a>
 
-
-<style id="perf-lite">
-/* Lighter rendering: the expensive blur filters made the page lag on phones */
-.card,.guild-card,.buy-banner,.notice-modal,.modal,.tx-row,.squad-bot,.topbar,.nav,.toast,.premium-load,.modal-bg,.notice-modal-bg,.launch-modal-box,.rei-pop-bg,.avatar-menu{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.premium-load{background:rgba(5,8,14,.9)!important}
-.card,.guild-card{contain:layout paint}
-html{scroll-behavior:auto!important}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
-
-<style id="maint-overlay-css">
-#maint-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,6,12,.96)}
-#maint-overlay.on{display:flex}
-#maint-overlay .mo-box{width:min(380px,100%);padding:30px 24px;border-radius:22px;text-align:center;border:1px solid rgba(112,179,255,.35);background:linear-gradient(150deg,#0e1730,#080c16);box-shadow:0 30px 80px rgba(0,0,0,.7)}
-#maint-overlay .mo-ic{width:62px;height:62px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#70b3ff;background:rgba(31,94,255,.18);border:1px solid rgba(112,179,255,.35)}
-#maint-overlay .mo-t{font-size:16px;font-weight:900;letter-spacing:1.4px;color:#fff;text-transform:uppercase}
-#maint-overlay .mo-m{margin-top:12px;color:#c9d6ee;font-size:13.5px;line-height:1.7;white-space:pre-line}
-#maint-overlay .mo-s{margin-top:18px;color:#70b3ff;font-size:11px;letter-spacing:1px}
-</style>
-<div id="maint-overlay" role="alert" aria-live="assertive"><div class="mo-box"><div class="mo-ic"><i class="fa-solid fa-screwdriver-wrench"></i></div><div class="mo-t">Update in progress</div><div class="mo-m" id="maint-msg"></div><div class="mo-s">This page will continue automatically when the update is done.</div></div></div>
-<script id="maint-js">
-function showMaintOverlay(on, msg){
-  var el=document.getElementById("maint-overlay"); if(!el) return;
-  if(on){ document.getElementById("maint-msg").textContent = msg || "Website is under update. Please try again after some time."; el.classList.add("on"); }
-  else if(el.classList.contains("on")){ el.classList.remove("on"); try{ loadMe().then(function(){ loadBots(); }); }catch(e){} }
-}
-function _checkSiteStatus(){
-  if(document.visibilityState!=="visible") return;
-  fetch("/api/site_status",{cache:"no-store"}).then(function(r){return r.json();}).then(function(s){ showMaintOverlay(!!s.maintenance, s.message); }).catch(function(){});
-}
-_checkSiteStatus();
-setInterval(_checkSiteStatus, 8000 + Math.floor(Math.random()*4000));
-document.addEventListener("visibilitychange", _checkSiteStatus);
-</script>
 </body>
 </html>
