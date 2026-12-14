@@ -123,7 +123,7 @@ LOGIN_RETRY_WAIT   = 0.28
 REGION_RETRY_WAIT  = 0.5
 
 CONFIG = {
-    "nick_prefix":      "BOT_",
+    "nick_prefix":      "BOT_Pro",
     "nick_max_len":     12,
     "rarity_threshold": 4,
 }
