@@ -4,9 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#02040a">
-<title>TOM ON FIREGLORY — Login</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<title>GUILD GLORY — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Orbitron:wght@900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Orbitron:wght@900&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></noscript>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Arial,sans-serif}
 html,body{min-height:100%;width:100%}
@@ -91,6 +95,30 @@ html,body{background:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(31,94,255,.3
 .brand-sub::before{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#70b3ff;box-shadow:0 0 10px #70b3ff;animation:lgDot 1.6s ease-in-out infinite}
 .field input:focus{box-shadow:0 0 0 3px rgba(112,179,255,.18),0 0 22px rgba(51,129,255,.35)}
 </style>
+<style id="login-perf">
+/* Smooth login: same design, but nothing heavy keeps repainting every frame */
+html,body{background-attachment:scroll!important}
+.bg-fx .p{display:none!important}
+.bg-fx .orb{filter:none!important;border-radius:50%;will-change:auto;animation:none!important}
+.bg-fx .o1{background:radial-gradient(circle,rgba(31,94,255,.34),transparent 68%)!important}
+.bg-fx .o2{background:radial-gradient(circle,rgba(112,179,255,.22),transparent 68%)!important}
+.card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:lgCardIn .45s ease-out both!important;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 26px rgba(31,94,255,.16)!important}
+@keyframes lgCardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card::before{animation:none!important;--lgA:215deg;background:conic-gradient(from 215deg,transparent 0 50%,#3381ff 74%,#ffffff 88%,transparent 100%)}
+.brand-name{animation:none!important;-webkit-text-fill-color:#fff;background:none}
+.btn::after{display:none!important}
+.logo-box{animation:none!important}
+.logo-box::before{animation:lgRing 4s linear infinite!important;will-change:transform}
+.brand-sub::before{animation:none!important}
+.logo-row,.field,.err,.btn,.foot,.support{animation:none!important}
+.field input{transition:border-color .2s,box-shadow .2s}
+.field input:focus{box-shadow:0 0 0 3px rgba(112,179,255,.18)!important}
+.btn{transition:transform .15s}
+.btn:not(:disabled):hover{transform:none}
+@media(max-width:650px){.logo-box::before{animation:none!important}}
+.maint{margin:-6px 0 16px;padding:12px 14px;border-radius:13px;border:1px solid rgba(112,179,255,.45);background:rgba(31,94,255,.14);color:#e8f0ff;font-size:12.5px;line-height:1.55;text-align:center;white-space:pre-line}
+.maint b{display:block;margin-bottom:4px;color:#70b3ff;font-size:11px;letter-spacing:1.5px}
+</style>
 <script id="img-loader">
 /* ছবি লোডার: images.json বা images.txt থেকে ছবির লিংক নিয়ে সব লোগো/ছবির জায়গায় বসায়।
    images.json  → {"logo":"https://.../logo.jpg"}   (অথবা শুধু ["https://..."])
@@ -138,13 +166,14 @@ html,body{background:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(31,94,255,.3
         return fetch("/images.txt",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text();})
           .then(function(t){return parse(t,false);});
       })
-      .then(function(o){urls=o||{};apply(document);})
-      .catch(function(){});
+      .then(function(o){urls=o||{};apply(document);setTimeout(function(){try{mo.disconnect();}catch(e){}},3000);})
+      .catch(function(){try{mo.disconnect();}catch(e){}});
   }
-  new MutationObserver(function(ms){
+  var mo=new MutationObserver(function(ms){
     if(!urls.logo&&!urls.image&&!urls.url)return;
     ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)apply(n);});});
-  }).observe(document.documentElement,{childList:true,subtree:true});
+  });
+  mo.observe(document.documentElement,{childList:true,subtree:true});
   load();
 })();
 </script>
@@ -153,23 +182,34 @@ html,body{background:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(31,94,255,.3
 <body>
 <div class="bg-fx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><span class="p" style="left:33%;--dx:-22px;animation-duration:10s;animation-delay:11s"></span><span class="p" style="left:53%;--dx:1px;animation-duration:11s;animation-delay:1s"></span><span class="p" style="left:11%;--dx:-58px;animation-duration:15s;animation-delay:8s"></span><span class="p" style="left:40%;--dx:42px;animation-duration:9s;animation-delay:3s"></span><span class="p" style="left:69%;--dx:8px;animation-duration:14s;animation-delay:4s"></span><span class="p" style="left:25%;--dx:45px;animation-duration:10s;animation-delay:4s"></span><span class="p" style="left:30%;--dx:60px;animation-duration:9s;animation-delay:10s"></span><span class="p" style="left:36%;--dx:42px;animation-duration:13s;animation-delay:3s"></span><span class="p" style="left:24%;--dx:-21px;animation-duration:13s;animation-delay:10s"></span><span class="p" style="left:96%;--dx:49px;animation-duration:14s;animation-delay:1s"></span><span class="p" style="left:80%;--dx:-17px;animation-duration:15s;animation-delay:8s"></span><span class="p" style="left:34%;--dx:-38px;animation-duration:12s;animation-delay:7s"></span><span class="p" style="left:38%;--dx:-49px;animation-duration:17s;animation-delay:4s"></span><span class="p" style="left:3%;--dx:56px;animation-duration:13s;animation-delay:9s"></span></div>
 <main class="layout">
-<section class="card" aria-label="TOM ON FIREGLORY login">
+<section class="card" aria-label="GUILD GLORY login">
   <div class="logo-row">
-    <div class="logo-box"><img src="/assets/TOM%20TxP_logo.jpg" alt="TOM ON FIRElogo"></div>
-    <div><div class="brand-name">TOM ON FIRE<br>GLORY</div><div class="brand-sub">BOT CONTROL PANEL</div></div>
+    <div class="logo-box"><img src="/assets/TOM%20TxP_logo.jpg" alt="GUILD logo" width="72" height="72" decoding="async" fetchpriority="high"></div>
+    <div><div class="brand-name">GUILD<br>GLORY</div><div class="brand-sub">BOT CONTROL PANEL</div></div>
   </div>
   <form id="login-form">
     <div class="field"><i class="fa-solid fa-lock" aria-hidden="true"></i>
       <input id="password" type="password" placeholder="Enter Password" autocomplete="current-password" required autofocus>
     </div>
+    <div id="maint" class="maint" role="status" style="display:none"></div>
     <div id="err" class="err" role="alert" aria-live="polite"></div>
     <button class="btn" type="submit" id="submit-btn"><i class="fa-solid fa-right-to-bracket"></i>&nbsp; LOGIN</button>
   </form>
-  <div class="foot">TOM ON FIREGLORY SYSTEM</div>
+  <div class="foot">GUILD GLORY SYSTEM</div>
 </section>
 <aside class="support"><a href="https://t.me/txt406" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i> Customer Service</a><br>Chat with us on Telegram</aside>
 </main>
 <script>
+function showMaint(on, msg){
+  var box=document.getElementById("maint");
+  if(!on){ box.style.display="none"; return; }
+  box.innerHTML="<b>UPDATE IN PROGRESS</b>"; box.appendChild(document.createTextNode(msg||"Website is under update. Please try again after some time."));
+  box.style.display="block";
+}
+function checkSite(){
+  fetch("/api/site_status",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){ showMaint(!!d.maintenance, d.message); }).catch(function(){});
+}
+checkSite(); setInterval(function(){ if(document.visibilityState==="visible") checkSite(); }, 15000);
 document.getElementById("login-form").addEventListener("submit", async function(event){
   event.preventDefault();
   const password=document.getElementById("password").value;
@@ -179,14 +219,15 @@ document.getElementById("login-form").addEventListener("submit", async function(
   button.disabled=true;
   button.textContent="PLEASE WAIT...";
   try{
-    const response=await fetch("/api/admin/login",{
+    const response=await fetch("/api/pw/login",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({password})
     });
     const data=await response.json();
-    if(data.ok){ location.href="/dashboard"; return; }
-    error.textContent=data.error||"Incorrect password";
+    if(data.ok){ location.href=data.is_admin ? "/dashboard" : "/dashboard"; return; }
+    if(data.maintenance){ showMaint(true, data.error); }
+    else error.textContent=data.error||"Incorrect password";
   }catch(e){ error.textContent="Connection error. Please try again."; }
   button.disabled=false;
   button.innerHTML='<i class="fa-solid fa-right-to-bracket"></i>&nbsp; LOGIN';
