@@ -2702,25 +2702,39 @@ async def _create_four_accounts_impl(region: str, clan_id: str, count: int, pass
         while len(accounts) < count and time.time() < gen_deadline:
             gen_round += 1
             need = count - len(accounts)
+            base_done = len(accounts)
+            live = {"n": 0}
             if gen_round > 1:
                 meta["stage_text"] = f"Retrying {need} missing account(s) · round {gen_round}"
-                await asyncio.sleep(min(3.0, 0.6 * gen_round))
+                await asyncio.sleep(0.3)
+
+            def _gen_cb(msg, _base=base_done, _live=live):
+                # live progress: count every account the moment it is created (not only when the whole batch ends)
+                low = str(msg).lower()
+                if "generated" in low and "batch complete" not in low and "failed" not in low:
+                    _live["n"] += 1
+                    meta["done"] = min(count, _base + _live["n"])
+                    meta["step"] = max(2, meta.get("step", 2))
+                meta["stage_text"] = str(msg)
+                try:
+                    bot_state.log(str(msg), "info")
+                except Exception:
+                    pass
+
             batch = await loop.run_in_executor(
                 None,
-                lambda n=need: AccountGenerator.generate_batch(
+                lambda n=need, cb=_gen_cb: AccountGenerator.generate_batch(
                     count=n,
                     region=region,
                     prefix="YASIN_BHAI_",
                     active_mode=True,
-                    callback=None
+                    callback=cb
                 )
             )
             for acc in (batch or []):
                 if acc:
                     accounts.append(acc)
-                    meta["done"] = min(count, len(accounts))
-                    meta["stage_text"] = f"Generating accounts · {meta['done']} of {count}"
-                    bot_state.log(f"[GEN] Account {meta['done']}/{count} generated (UID: {acc.get('uid')})", "info")
+            meta["done"] = min(count, len(accounts))
 
         if len(accounts) < count:
             meta["done"] = len(accounts)
